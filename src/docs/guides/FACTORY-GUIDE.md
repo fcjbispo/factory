@@ -85,7 +85,7 @@ There is no giant schema. Each bounded context exposes its own API with its own 
  ├── .claude/
  │ └── commands/
  │ └── factory-init.md ← shortcut to load context in session
- └── CLAUDE.md ← project identity and pointers to Factory
+ └── AGENTS.md ← project identity and pointers to Factory
 ```
 
 ---
@@ -387,7 +387,7 @@ cd ~/Dev/Factory
 ```
 
 The script automatically creates:
-- `~/Dev/Projects/<name>/` with `CLAUDE.md`
+- `~/Dev/Projects/<name>/` with `AGENTS.md`
 - `Factory/<name>/docs/` from templates (includes `domain/`)
 - `Factory/<name>/docs/context/` for session context
 - `Factory/<name>/.factory` with `src_path` registered
@@ -467,7 +467,7 @@ The script automatically:
 - Copies existing `docs/` to `Factory/<name>/docs-legacy/`
 - Creates `Factory/<name>/docs/` from templates (includes `domain/`)
 - Creates `Factory/<name>/docs/context/`
-- Creates `CLAUDE.md` in the project with pointers to Factory and legacy
+- Creates `AGENTS.md` in the project with pointers to Factory and legacy
 - Creates `.claude/commands/factory-init.md` in the project
 - Registers the project in `Factory/<name>/.factory`
 
@@ -508,7 +508,7 @@ cd ~/Dev/Factory
 ```
 
 The script creates `Factory/<name>/docs/` without touching the existing and configures
-`CLAUDE.md` with precedence rules between the two sources.
+`AGENTS.md` with precedence rules between the two sources.
 
 ### Behavior in coexistence mode
 

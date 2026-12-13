@@ -95,7 +95,7 @@ _version_cmp() {
 _is_framework_file() {
   local f="$1"
   case "$f" in
-    factory-init.sh|VERSION|CLAUDE.md|README.md) return 0 ;;
+    factory-init.sh|VERSION|AGENTS.md|README.md) return 0 ;;
     docs/*|guides/*|skill/*|locales/*) return 0 ;;
   esac
   return 1
@@ -197,7 +197,7 @@ cmd_agents() {
 }
 
 # ---------------------------------------------------------------------------
-# Monta estrutura Factory/<projeto>/ e cria CLAUDE.md e comando em src
+# Monta estrutura Factory/<projeto>/ e cria AGENTS.md e comando em src
 # ---------------------------------------------------------------------------
 _setup_factory_project() {
   local project_name="$1" src_path="$2" today="$3"
@@ -217,7 +217,7 @@ _setup_factory_project() {
   config_set "$factory_dir" "created"  "$today"
   success "Config salva em Factory/$project_name/.factory"
 
-  cat > "$src_path/CLAUDE.md" << EOF
+  cat > "$src_path/AGENTS.md" << EOF
 # $project_name
 
 ## Documentação
@@ -225,11 +225,11 @@ A documentação deste projeto é gerenciada pelo framework Factory.
 Localização: $factory_dir/docs/
 
 ## Como carregar o contexto Factory nesta sessão
-Execute dentro do Claude Code:
+Execute o comando do framework no seu agente:
   /factory-init
 
-Ou manualmente:
-  /add-dir $factory_dir/docs
+Ou adicione manualmente ao contexto:
+  $factory_dir/docs
 
 Após carregar, leia docs/INDEX.md e docs/context/active.md.
 
@@ -238,7 +238,11 @@ Após carregar, leia docs/INDEX.md e docs/context/active.md.
 - Commits: Conventional Commits
 - Branches: feat/, fix/, chore/, docs/
 EOF
-  success "CLAUDE.md criado em $src_path/"
+  success "AGENTS.md criado em $src_path/"
+
+  # Shim para agentes que ainda procuram CLAUDE.md (Claude Code < 2.1.277).
+  echo '@AGENTS.md' > "$src_path/CLAUDE.md"
+  success "CLAUDE.md criado como shim de AGENTS.md"
 
   _create_project_command "$project_name" "$src_path"
 }
@@ -309,7 +313,7 @@ cmd_adopt() {
 
       _setup_factory_project "$project_name" "$src_path" "$today"
 
-      cat >> "$src_path/CLAUDE.md" << EOF
+      cat >> "$src_path/AGENTS.md" << EOF
 
 ## Documentação legada
 Arquivada em: $factory_dir/docs-legado/
@@ -325,7 +329,7 @@ EOF
       _setup_factory_project "$project_name" "$src_path" "$today"
       config_set "$factory_dir" "mode" "coexist"
 
-      cat >> "$src_path/CLAUDE.md" << EOF
+      cat >> "$src_path/AGENTS.md" << EOF
 
 ## Modo convivência
 - Documentação nova   → docs/ (via /factory-init)
