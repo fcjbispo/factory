@@ -501,9 +501,8 @@ cmd_update() {
   fi
 
   info "Baixando Factory v$remote_ver..."
-  local tmp_dir
   tmp_dir=$(mktemp -d)
-  trap 'rm -rf "$tmp_dir"' EXIT
+  trap 'rm -rf "${tmp_dir:-}"' EXIT
 
   local tarball_name="factory-${remote_ver}.${FACTORY_LANG}.tar.gz"
   curl -fsSL "$REMOTE_TARBALL_URL" -o "$tmp_dir/$tarball_name" || \
@@ -516,10 +515,12 @@ cmd_update() {
   local extract_dir="$tmp_dir"
   [ -f "$extract_dir/factory-init.sh" ] || error "Unexpected tarball structure"
 
+  local root_real
+  root_real=$(realpath -m "$extract_dir")
   while IFS= read -r fpath; do
     local real_path
-    real_path=$(realpath "$fpath")
-    [[ "$real_path" == "$tmp_dir/"* ]] || \
+    real_path=$(realpath -m "$extract_dir/$fpath")
+    [[ "$real_path" == "$root_real/"* ]] || \
       { rm -rf "$tmp_dir"; error "Path traversal detected in tarball — aborting."; }
   done < <(cd "$extract_dir" && find . -type l -o -type f)
 
