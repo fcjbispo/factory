@@ -62,6 +62,7 @@ $(OUTDIR)/factory-init.sh: $(SCRIPT_SRC) $(LOCALE_FILE)
 		echo 'FACTORY_VERSION="$(VERSION)"'; \
 		echo 'FACTORY_ROOT="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"'; \
 		echo 'FACTORY_REPO="$${FACTORY_REPO:-fcjbispo/factory}"'; \
+		echo 'FACTORY_RELEASE_REF="$${FACTORY_RELEASE_REF:-v1.4.0}"'; \
 		echo 'PROJECTS_DIR="$${FACTORY_PROJECTS_DIR:-$$HOME/Dev/Projects}"'; \
 		echo 'TEMPLATES_DIR="$$FACTORY_ROOT/docs/templates"'; \
 		echo 'AGENTS_DIR="$$FACTORY_ROOT/docs/agents"'; \

@@ -102,7 +102,8 @@ Execute from the repository root, pointing at `src/`:
 
 Environment variables: `FACTORY_ROOT` (directory of the script, i.e. `src/` in a checkout),
 `FACTORY_PROJECTS_DIR` (default `~/Dev/Projects`), `FACTORY_LANG` (`en` or `pt`),
-`FACTORY_REPO` (default `fcjbispo/factory`).
+`FACTORY_REPO` (default `fcjbispo/factory`), `FACTORY_RELEASE_REF` (branch serving the latest build
+to `update`, default `v1.4.0` — `master` is the validated line and may lag behind).
 
 ## Agent profiles
 

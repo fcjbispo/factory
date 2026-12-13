@@ -31,6 +31,8 @@ FACTORY_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 FACTORY_VERSION="dev"
 [ -f "$FACTORY_ROOT/VERSION" ] && FACTORY_VERSION="$(tr -d '[:space:]' < "$FACTORY_ROOT/VERSION")"
 FACTORY_REPO="${FACTORY_REPO:-fcjbispo/factory}"
+# master is the validated line and may lag behind; the release line carries the latest build.
+FACTORY_RELEASE_REF="${FACTORY_RELEASE_REF:-v1.4.0}"
 PROJECTS_DIR="${FACTORY_PROJECTS_DIR:-$HOME/Dev/Projects}"
 TEMPLATES_DIR="$FACTORY_ROOT/docs/templates"
 AGENTS_DIR="$FACTORY_ROOT/docs/agents"
@@ -105,15 +107,15 @@ _fetch_latest_version() {
   local version=""
 
   # Public repo: plain curl first, gh as fallback for rate limits.
-  version=$(curl -fsSL "https://raw.githubusercontent.com/${FACTORY_REPO}/master/src/VERSION" 2>/dev/null | tr -d '[:space:]') || true
+  version=$(curl -fsSL "https://raw.githubusercontent.com/${FACTORY_REPO}/${FACTORY_RELEASE_REF}/src/VERSION" 2>/dev/null | tr -d '[:space:]') || true
   if [ -z "$version" ] && command -v gh >/dev/null 2>&1; then
-    version=$(gh api "repos/${FACTORY_REPO}/contents/src/VERSION?ref=master" --jq '.content' 2>/dev/null \
+    version=$(gh api "repos/${FACTORY_REPO}/contents/src/VERSION?ref=${FACTORY_RELEASE_REF}" --jq '.content' 2>/dev/null \
       | base64 -d 2>/dev/null | tr -d '[:space:]') || true
   fi
 
   [ -n "$version" ] || error "$i18n_error_version ($i18n_error_network)"
   REMOTE_TAG="v${version}"
-  REMOTE_TARBALL_URL="https://raw.githubusercontent.com/${FACTORY_REPO}/master/dist/factory-${version}.${FACTORY_LANG}.tar.gz"
+  REMOTE_TARBALL_URL="https://raw.githubusercontent.com/${FACTORY_REPO}/${FACTORY_RELEASE_REF}/dist/factory-${version}.${FACTORY_LANG}.tar.gz"
 }
 
 _fetch_specific_release() {
