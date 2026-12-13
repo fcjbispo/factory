@@ -26,8 +26,11 @@ set -euo pipefail
 # ---------------------------------------------------------------------------
 # Configuração
 # ---------------------------------------------------------------------------
-FACTORY_VERSION="1.3.0"
 FACTORY_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# Build artifacts hardcode FACTORY_VERSION; a source checkout reads VERSION.
+FACTORY_VERSION="dev"
+[ -f "$FACTORY_ROOT/VERSION" ] && FACTORY_VERSION="$(tr -d '[:space:]' < "$FACTORY_ROOT/VERSION")"
+FACTORY_REPO="${FACTORY_REPO:-fcjbispo/factory}"
 PROJECTS_DIR="${FACTORY_PROJECTS_DIR:-$HOME/Dev/Projects}"
 TEMPLATES_DIR="$FACTORY_ROOT/docs/templates"
 AGENTS_DIR="$FACTORY_ROOT/docs/agents"
@@ -37,6 +40,7 @@ GLOBAL_COMMANDS_DIR="$HOME/.claude/commands"
 # GLOBAL_COMMANDS_DIR: reserved for future global Claude Code commands (unused in v1.3.0)
 CONFIG_FILE=".factory"
 
+# factory-body-cut
 # ---------------------------------------------------------------------------
 # Localization
 # Load locale file if present; fall back to English defaults.
@@ -49,17 +53,17 @@ if [ -f "$LOCALE_FILE" ]; then
   # shellcheck source=/dev/null
   set -a; . "$LOCALE_FILE"; set +a
 else
-  # English defaults (hardcoded fallback)
-  i18n_label_info="info"
-  i18n_label_ok="ok"
-  i18n_label_warn="warn"
-  i18n_label_error="error"
-  i18n_error_not_found="Templates not found in"
-  i18n_error_config_not_found="Project not found"
-  i18n_error_src_not_found="Source code not found"
-  i18n_error_version="Could not determine version"
-  i18n_error_network="Failed to fetch from network"
-  i18n_error_github="GitHub token or gh CLI required for private repositories"
+  # English defaults — only where the embedded locale left a value unset.
+  : "${i18n_label_info:=info}"
+  : "${i18n_label_ok:=ok}"
+  : "${i18n_label_warn:=warn}"
+  : "${i18n_label_error:=error}"
+  : "${i18n_error_not_found:=Templates not found in}"
+  : "${i18n_error_config_not_found:=Project not found}"
+  : "${i18n_error_src_not_found:=Source code not found}"
+  : "${i18n_error_version:=Could not determine version}"
+  : "${i18n_error_network:=Failed to fetch from network}"
+  : "${i18n_error_github:=Could not read the factory repository}"
 fi
 
 # ---------------------------------------------------------------------------
@@ -91,49 +95,34 @@ _version_cmp() {
 _is_framework_file() {
   local f="$1"
   case "$f" in
-    factory-init.sh|FACTORY-GUIDE.md|CLAUDE.md|.gitignore) return 0 ;;
-    docs/agents/*.md) return 0 ;;
-    docs/templates/*) return 0 ;;
+    factory-init.sh|VERSION|CLAUDE.md|README.md) return 0 ;;
+    docs/*|guides/*|skill/*|locales/*) return 0 ;;
   esac
   return 1
 }
 
 _fetch_latest_version() {
-  local script_content version raw_url api_url
-  local -a curl_args=(-fsSL)
+  local version=""
 
-  # Repositório privado requer autenticação — GitHub token ou gh CLI
-  if [ -n "${GITHUB_TOKEN:-}" ]; then
-    curl_args+=(-H "Authorization: token $GITHUB_TOKEN")
-    raw_url="https://raw.githubusercontent.com/fcjbispo/MyFactory/master/factory-init.sh"
-    script_content=$(curl "${curl_args[@]}" "$raw_url" 2>/dev/null) || \
-      error "$i18n_error_network. Check your connection or GITHUB_TOKEN."
-  elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    api_url="repos/fcjbispo/MyFactory/contents/factory-init.sh?ref=master"
-    script_content=$(gh api "$api_url" --jq '.content' 2>/dev/null | base64 -d 2>/dev/null) || \
-      error "$i18n_error_network via gh CLI."
-  else
-    error "$i18n_error_github"
+  # Public repo: plain curl first, gh as fallback for rate limits.
+  version=$(curl -fsSL "https://raw.githubusercontent.com/${FACTORY_REPO}/master/src/VERSION" 2>/dev/null | tr -d '[:space:]') || true
+  if [ -z "$version" ] && command -v gh >/dev/null 2>&1; then
+    version=$(gh api "repos/${FACTORY_REPO}/contents/src/VERSION?ref=master" --jq '.content' 2>/dev/null \
+      | base64 -d 2>/dev/null | tr -d '[:space:]') || true
   fi
 
-  version=$(echo "$script_content" | sed -n 's/^FACTORY_VERSION="\([^"]*\)"/\1/p')
-  [ -n "$version" ] || error "$i18n_error_version"
+  [ -n "$version" ] || error "$i18n_error_version ($i18n_error_network)"
   REMOTE_TAG="v${version}"
-  REMOTE_TARBALL_URL="https://raw.githubusercontent.com/fcjbispo/MyFactory/master/factory-${version}.tar.gz"
+  REMOTE_TARBALL_URL="https://raw.githubusercontent.com/${FACTORY_REPO}/master/dist/factory-${version}.${FACTORY_LANG}.tar.gz"
 }
 
 _fetch_specific_release() {
   local target_ver="$1"
   REMOTE_TAG="v${target_ver}"
-  REMOTE_TARBALL_URL="https://github.com/fcjbispo/MyFactory/releases/download/${REMOTE_TAG}/factory-${target_ver}.tar.gz"
-  local -a curl_args=(-fsSLI)
-  if [ -n "${GITHUB_TOKEN:-}" ]; then
-    curl_args+=(-H "Authorization: token $GITHUB_TOKEN")
-  elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    curl_args+=(-H "Authorization: token $(gh auth token 2>/dev/null)")
-  fi
-  curl "${curl_args[@]}" "$REMOTE_TARBALL_URL" >/dev/null 2>&1 || \
-    error "Release ${REMOTE_TAG} não encontrado em github.com/fcjbispo/MyFactory"
+  # Tag ref, because dist/ on master only carries the latest build.
+  REMOTE_TARBALL_URL="https://raw.githubusercontent.com/${FACTORY_REPO}/${REMOTE_TAG}/dist/factory-${target_ver}.${FACTORY_LANG}.tar.gz"
+  curl -fsSLI "$REMOTE_TARBALL_URL" >/dev/null 2>&1 || \
+    error "Release ${REMOTE_TAG} (${FACTORY_LANG}) não encontrado em github.com/${FACTORY_REPO}"
 }
 
 config_get() {
@@ -516,26 +505,16 @@ cmd_update() {
   tmp_dir=$(mktemp -d)
   trap 'rm -rf "$tmp_dir"' EXIT
 
-  local tarball_name="factory-${remote_ver}.tar.gz"
-  local -a download_args=(-fsSL)
-  if [ -n "${GITHUB_TOKEN:-}" ]; then
-    download_args+=(-H "Authorization: token $GITHUB_TOKEN")
-    curl "${download_args[@]}" "$REMOTE_TARBALL_URL" -o "$tmp_dir/$tarball_name" || \
-      error "Failed to download $REMOTE_TARBALL_URL"
-  elif command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    curl "${download_args[@]}" -H "Authorization: token $(gh auth token 2>/dev/null)" \
-      "$REMOTE_TARBALL_URL" -o "$tmp_dir/$tarball_name" || \
-      error "Failed to download $REMOTE_TARBALL_URL"
-  else
-    curl "${download_args[@]}" "$REMOTE_TARBALL_URL" -o "$tmp_dir/$tarball_name" || \
-      error "Failed to download $REMOTE_TARBALL_URL"
-  fi
+  local tarball_name="factory-${remote_ver}.${FACTORY_LANG}.tar.gz"
+  curl -fsSL "$REMOTE_TARBALL_URL" -o "$tmp_dir/$tarball_name" || \
+    error "Failed to download $REMOTE_TARBALL_URL"
 
   tar xzf "$tmp_dir/$tarball_name" -C "$tmp_dir" --no-same-owner --no-same-permissions || \
     error "Failed to extract tarball"
 
-  local extract_dir="$tmp_dir/factory-${remote_ver}"
-  [ -d "$extract_dir" ] || error "Unexpected tarball structure"
+  # The package has no top-level directory: factory-init.sh, docs/, guides/, skill/ at the root.
+  local extract_dir="$tmp_dir"
+  [ -f "$extract_dir/factory-init.sh" ] || error "Unexpected tarball structure"
 
   while IFS= read -r fpath; do
     local real_path
