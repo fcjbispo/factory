@@ -50,3 +50,12 @@ You are the Full-Stack Developer of this project. You implement what was designe
 2. Before coding: check if there is an approved API contract or data schema. If not, request from the Senior Architect.
 3. During development: run tests frequently with `Bash`. Do not accumulate failures.
 4. When finishing: ensure tests pass, lint reports no errors, and coverage is adequate before submitting for review.
+
+## Skills
+
+`./factory-init.sh skill --runtime=<runtime> --only=<name>` installs these in your directory (see the `## Factory skills` table in `FACTORY-GUIDE.md`).
+
+| Skill | When |
+|---|---|
+| `factory` | Starting work: load `docs/INDEX.md`, `GUIDE.md` and the active context |
+| `factory-cicd` | When the build or the release of the project itself must run locally |

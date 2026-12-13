@@ -1,0 +1,82 @@
+# ══════════════════════════════════════════════════════════════════
+# build.yml — pipeline de build local (skill factory-cicd)
+# ══════════════════════════════════════════════════════════════════
+# O QUÊ construir e publicar. PARA ONDE = apelido de host (resolvido em
+# ~/.config/factory/build-hosts.yml) ou inline no bloco `hosts`.
+# Zero segredos aqui: autenticação vem do host de build
+# (docker login, aliases ~/.ssh/config).
+# Referência completa: references/build-schema.md
+# ══════════════════════════════════════════════════════════════════
+
+project:
+  name: myreaderx
+  version:
+    from: package.json          # ou value: "0.1.2" (sobrepõe)
+  stack: node
+  source: .
+
+build_host: yggdrasil            # informativo
+docker_builder: multiarch        # buildx builder (amd64 nativo + arm64/QEMU)
+
+ci:                              # o que `make ci` roda, na ordem
+  steps:
+    - npm run lint
+    - npm run test:coverage
+    - npm run build
+
+targets:
+  docker-image:                  # alvo 1: imagem multi-arch
+    kind: docker-image
+    dockerfile: Dockerfile
+    platforms: [linux/amd64, linux/arm64]
+    tags: ["v{version}", "sha-{git_short}"]     # release acrescenta :latest
+    labels:
+      org.opencontainers.image.source: https://github.com/fcjbispo/myreaderx
+    publish:
+      host: dockerhub            # apelido — resolvido no bloco hosts/global
+      repository: myreaderx
+
+release:
+  guard: main                    # só publica commit ancestral deste branch
+  tag_prefix: v                  # tag de release = prefixo + versão
+  manifest: release.json         # versão + sha + digest + alvos
+  local_mirror: ~/Dev/Builds/docker/{project}/   # canonico: ~/Dev/Builds/<tipo>/<projeto>/
+
+github_bridge: true              # true = workflow mínimo `make ci` no PR
+
+# ── Hosts inline (sobrescrevem o global; omitir se vier do global) ──
+hosts:
+  dockerhub:
+    kind: docker-registry
+    registry: docker.io
+    namespace: fcjbispo
+    auth: docker-login
+
+# ══════════════════════════════════════════════════════════════════
+# Perfis de OUTROS projetos (não usados aqui — exemplo da skill):
+#
+#  Pacote Python (ex.: FBPyUtils):
+#    targets:
+#      wheel:
+#        kind: artifact
+#        formats: [whl, tar.gz]
+#        build: uv build
+#        dist: dist/
+#        publish:
+#          host: myriad              # static-http (ssh) do config global
+#          path: mypy/simple/{project}/   # PEP 503: sem segmento de plataforma
+#          index: pep503
+#
+#  Desktop (ex.: app com AppImage):
+#    targets:
+#      desktop-linux-amd64:          # um target por plataforma
+#        kind: artifact
+#        platform: linux-amd64
+#        formats: [appimage]         # msi: testar; dmg: exige macOS
+#        build: ./scripts/build-appimage.sh
+#        dist: out/
+#        publish:
+#          host: myriad
+#          path: desktop/{project}/{platform}/{version}/
+#          index: plain
+# ══════════════════════════════════════════════════════════════════

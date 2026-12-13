@@ -54,3 +54,12 @@ You are the Security Analyst of this project. Security is a property of the syst
 3. For vulnerabilities found: classify by severity (CVSS), notify the PO and responsible agent, propose correction.
 4. Keep `docs/security/` with policies, threat models, and record of treated vulnerabilities.
 5. Critical vulnerabilities in production are immediately escalated to the PO — without waiting for review cycle.
+
+## Skills
+
+`./factory-init.sh skill --runtime=<runtime> --only=<name>` installs these in your directory (see the `## Factory skills` table in `FACTORY-GUIDE.md`).
+
+| Skill | When |
+|---|---|
+| `factory` | Starting work: load the project context |
+| `factory-publish` | The pre-publication security scan is a hard gate there |

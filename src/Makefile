@@ -12,7 +12,7 @@
 #   $(OUTDIR)/factory-init.sh  — localized shell script
 #   $(OUTDIR)/docs/            — localized documentation
 #   $(OUTDIR)/guides/          — localized guides
-#   $(OUTDIR)/skill/           — localized skill (en_US only)
+#   $(OUTDIR)/skills/          — the factory-* skills (factory follows VERSION)
 #
 # Requires: envsubst (gettext)
 # =============================================================================
@@ -25,7 +25,7 @@ LOCALE_FILE := locales/$(LANG).env
 SCRIPT_SRC  := factory-init.sh
 DOCS_SRC    := docs
 GUIDES_SRC  := docs/guides
-SKILL_SRC   := skill
+SKILL_SRC   := skills
 SCRIPTS_SRC := scripts
 
 # All files under docs/ — .md plus the .yaml/.graphql contract templates
@@ -34,7 +34,7 @@ OUT_DOC_FILES := $(patsubst $(DOCS_SRC)/%,$(OUTDIR)/docs/%,$(DOC_FILES))
 
 # Skill files
 SKILL_FILES := $(shell find $(SKILL_SRC) -type f 2>/dev/null)
-OUT_SKILL_FILES := $(patsubst $(SKILL_SRC)/%,$(OUTDIR)/skill/%,$(SKILL_FILES))
+OUT_SKILL_FILES := $(patsubst $(SKILL_SRC)/%,$(OUTDIR)/skills/%,$(SKILL_FILES))
 
 # Helper scripts shipped so a project can run the template guard
 SCRIPTS_FILES := $(shell find $(SCRIPTS_SRC) -type f 2>/dev/null)
@@ -45,7 +45,7 @@ OUT_SCRIPTS_FILES := $(patsubst $(SCRIPTS_SRC)/%,$(OUTDIR)/scripts/%,$(SCRIPTS_F
 all: dirs script docs guides skill scripts
 
 dirs:
-	@mkdir -p $(OUTDIR)/docs $(OUTDIR)/guides $(OUTDIR)/skill/config $(OUTDIR)/skill/references $(OUTDIR)/scripts
+	@mkdir -p $(OUTDIR)/docs $(OUTDIR)/guides $(OUTDIR)/skills $(OUTDIR)/scripts
 
 script: $(OUTDIR)/factory-init.sh
 
@@ -96,11 +96,11 @@ $(OUTDIR)/guides/FACTORY-GUIDE.md: $(GUIDES_SRC)/FACTORY-GUIDE.md $(LOCALE_FILE)
 		envsubst '$(I18N_VARS)' < $< > $@
 
 skill: $(OUT_SKILL_FILES)
-	@if [ -f $(OUTDIR)/skill/SKILL.md ]; then \
-		sed -i 's/^version: ".*"/version: "$(VERSION)"/' $(OUTDIR)/skill/SKILL.md; \
+	@if [ -f $(OUTDIR)/skills/factory/SKILL.md ]; then \
+		sed -i 's/^version: ".*"/version: "$(VERSION)"/' $(OUTDIR)/skills/factory/SKILL.md; \
 	fi
 
-$(OUTDIR)/skill/%: $(SKILL_SRC)/%
+$(OUTDIR)/skills/%: $(SKILL_SRC)/%
 	@mkdir -p $(dir $@)
 	@cp -r $< $@
 

@@ -61,3 +61,11 @@ For each PR, evaluate systematically:
 3. Use `Bash` to run tests and linters on the code under review.
 4. Produce the review report in structured format with classified items.
 5. Record important review decisions in `docs/review-decisions/` to create history and consistency.
+
+## Skills
+
+`./factory-init.sh skill --runtime=<runtime> --only=<name>` installs these in your directory (see the `## Factory skills` table in `FACTORY-GUIDE.md`).
+
+| Skill | When |
+|---|---|
+| `factory` | Before reviewing: load the conventions the project actually follows |

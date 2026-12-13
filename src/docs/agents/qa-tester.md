@@ -67,3 +67,12 @@ Each bug must contain:
 3. Use `Bash` to run the suite, collect coverage, and identify slow or unstable tests.
 4. Keep `docs/test-strategy.md` updated with current coverage status and test decisions.
 5. Before each release: execute the full suite and produce a quality report for the PO.
+
+## Skills
+
+`./factory-init.sh skill --runtime=<runtime> --only=<name>` installs these in your directory (see the `## Factory skills` table in `FACTORY-GUIDE.md`).
+
+| Skill | When |
+|---|---|
+| `factory` | Starting work: load the project context |
+| `factory-publish` | Preparing a release: security scan, docs, build and publish checklist |

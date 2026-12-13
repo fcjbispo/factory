@@ -1,0 +1,22 @@
+# Makefile — pipeline local (skill factory-cicd)
+# Contrato: ci | build | publish | release | validate
+BUILD_FILE ?= build.yml
+
+.PHONY: ci build publish release validate help
+help: ## Mostra os alvos
+	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed 's/## */ /'
+
+ci: ## Lint + testes + build (ci.steps do build.yml) — não publica
+	@bash scripts/pipeline/ci.sh
+
+build: ## Constrói os targets sem publicar
+	@bash scripts/pipeline/build.sh
+
+publish: ## Constrói e publica os targets (sem guard/latest)
+	@bash scripts/pipeline/publish.sh
+
+release: ## Guard + publish com :latest + release.json + espelho local
+	@bash scripts/pipeline/release.sh
+
+validate: ## Valida o build.yml
+	@python3 scripts/pipeline/validate_build.py $(BUILD_FILE)

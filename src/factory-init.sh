@@ -98,7 +98,7 @@ _is_framework_file() {
   local f="$1"
   case "$f" in
     factory-init.sh|VERSION|AGENTS.md|README.md) return 0 ;;
-    docs/*|guides/*|skill/*|scripts/*|locales/*) return 0 ;;
+    docs/*|guides/*|skills/*|scripts/*|locales/*) return 0 ;;
   esac
   return 1
 }
@@ -761,7 +761,7 @@ cmd_help() {
   echo "    shell-setup                    Gera bloco de função shell"
   echo "    update [--version=X.Y.Z] [--dry-run]  Atualiza arquivos do framework"
   echo "    sync   <nome> [--dry-run]     Propaga mudanças de templates para projeto"
-  echo "    skill   [link|copy]            Instala a skill no OpenClaw"
+  echo "    skill  [link|copy] [--runtime=R] [--only=N] [--force]  Instala as skills no agente"
   echo "    help                           Esta mensagem"
   echo ""
   echo "  Variáveis de ambiente:"
@@ -772,46 +772,125 @@ cmd_help() {
 }
 
 # ---------------------------------------------------------------------------
-# Skill installation
+# Skill installation — adaptadores de runtime
+# Caminhos verificados no disco em 2026-12-13. `dsh` não tem diretório de skills.
 # ---------------------------------------------------------------------------
+_skill_runtime_dir() {
+  case "$1" in
+    claude)   echo "$HOME/.claude/skills" ;;
+    codex)    echo "$HOME/.codex/skills" ;;
+    copilot)  echo "$HOME/.copilot/skills" ;;
+    opencode) echo "$HOME/.agents/skills" ;;
+    openclaw) echo "$HOME/.openclaw/skills" ;;
+    bionic)   echo "$HOME/.lmstudio/skills" ;;
+    dsh)      echo "" ;;
+    *)        error "Runtime desconhecido: $1. Use --list." ;;
+  esac
+}
+
+_skill_detect_runtime() {
+  local r d found=""
+  for r in claude codex copilot opencode openclaw bionic; do
+    d="$(_skill_runtime_dir "$r")"
+    [ -n "$d" ] && [ -d "$(dirname "$d")" ] && found="$found $r"
+  done
+  found="${found# }"
+  if [ -z "$found" ]; then
+    error "Nenhum runtime reconhecido. Use --runtime=<nome> (veja --list) ou FACTORY_SKILLS_DIR."
+  fi
+  if [ "$(echo "$found" | wc -w)" -gt 1 ]; then
+    echo "[error]   Vários runtimes detectados:$found" >&2
+    echo "          Escolha um com --runtime=<nome>. Veja: factory-init.sh skill --list" >&2
+    exit 1
+  fi
+  echo "$found"
+}
+
 cmd_skill() {
-  local mode="${1:-link}"
-  local skill_src="$FACTORY_ROOT/skill"
-  local skill_dst="${FACTORY_SKILLS_DIR:-$HOME/.openclaw/skills}/factory"
+  local mode="link" runtime="" only="" force=false
 
-  require_templates
+  for arg in "$@"; do
+    case "$arg" in
+      link|copy)     mode="$arg" ;;
+      --runtime=*)   runtime="${arg#--runtime=}" ;;
+      --only=*)      only="${arg#--only=}" ;;
+      --force)       force=true ;;
+      --list)        _skill_list_runtimes; return 0 ;;
+      "")            ;;
+      *)             error "Uso: factory-init.sh skill [link|copy] [--runtime=<nome>] [--only=<skill>] [--force] [--list]" ;;
+    esac
+  done
 
-  if [ ! -d "$skill_src" ]; then
-    error "$i18n_skill_not_found $skill_src"
+  local skills_src="$FACTORY_ROOT/skills"
+  [ -d "$skills_src" ] || error "$i18n_skill_not_found $skills_src"
+
+  # Destino: FACTORY_SKILLS_DIR explícito > adaptador do runtime
+  local dest_root=""
+  if [ -n "${FACTORY_SKILLS_DIR:-}" ]; then
+    dest_root="$FACTORY_SKILLS_DIR"
+    info "Destino explícito via FACTORY_SKILLS_DIR"
+  else
+    [ -n "$runtime" ] || runtime="$(_skill_detect_runtime)"
+    dest_root="$(_skill_runtime_dir "$runtime")"
   fi
 
-  case "$mode" in
-    link)
-      if [ -L "$skill_dst" ]; then
-        info "Removing existing symlink $skill_dst"
-        rm "$skill_dst"
-      elif [ -d "$skill_dst" ]; then
-        info "Removing existing directory $skill_dst"
-        rm -rf "$skill_dst"
-      fi
-      ln -s "$skill_src" "$skill_dst"
-      success "$i18n_skill_link_created: $skill_dst -> $skill_src"
-      ;;
-    copy)
-      if [ -L "$skill_dst" ]; then
-        rm "$skill_dst"
-      elif [ -d "$skill_dst" ]; then
-        rm -rf "$skill_dst"
-      fi
-      cp -r "$skill_src" "$skill_dst"
-      success "$i18n_skill_copy_done: $skill_dst"
-      ;;
-    *)
-      error "Usage: factory-init.sh skill [link|copy]"
-      ;;
-  esac
+  [ -n "$dest_root" ] || {
+    if [ "${runtime:-}" = "dsh" ]; then
+      error "O DSH não tem diretório de skills. Use FACTORY_SKILLS_DIR para escolher um destino."
+    fi
+    error "Não foi possível resolver o diretório de destino. Use --runtime=<nome> ou FACTORY_SKILLS_DIR."
+  }
+  mkdir -p "$dest_root"
+  info "Runtime: ${runtime:-<FACTORY_SKILLS_DIR>} · destino: $dest_root · modo: $mode"
 
-  success "$i18n_skill_installed"
+  local installed=0 skipped=0 name src dst
+  for src in "$skills_src"/*/; do
+    [ -f "$src/SKILL.md" ] || continue
+    name="$(basename "$src")"
+    if [ -n "$only" ] && [ "$only" != "$name" ]; then continue; fi
+
+    dst="$dest_root/$name"
+
+    if [ -e "$dst" ] || [ -L "$dst" ]; then
+      if ! $force; then
+        warn "$name já existe em $dst — use --force para sobrescrever"
+        ((skipped++)) || true
+        continue
+      fi
+      if [ -L "$dst" ]; then rm "$dst"; else rm -rf "$dst"; fi
+      info "Destino anterior de $name removido"
+    fi
+
+    if [ "$mode" = "link" ]; then
+      ln -s "${src%/}" "$dst"
+    else
+      cp -r "${src%/}" "$dst"
+    fi
+    success "$name → $dst"
+    ((installed++)) || true
+  done
+
+  [ "$installed" -gt 0 ] || [ "$skipped" -gt 0 ] || error "Nenhuma skill encontrada em $skills_src"
+  divider
+  success "$installed instalada(s), $skipped preservada(s)"
+  info "Reabra a sessão do agente para ele carregar as skills."
+}
+
+_skill_list_runtimes() {
+  local r d state
+  echo "  Runtimes e diretórios de skills:"
+  for r in claude codex copilot opencode openclaw bionic dsh; do
+    d="$(_skill_runtime_dir "$r")"
+    if [ -z "$d" ]; then
+      printf '    %-9s %s\n' "$r" "sem diretório de skills (não suportado)"
+    elif [ -d "$(dirname "$d")" ]; then
+      printf '    %-9s %-40s detectado\n' "$r" "$d"
+    else
+      printf '    %-9s %s\n' "$r" "$d"
+    fi
+  done
+  echo ""
+  echo "  Use: factory-init.sh skill copy --runtime=<nome> [--only=<skill>] [--force]"
 }
 
 # ---------------------------------------------------------------------------
@@ -827,6 +906,6 @@ case "${1:-help}" in
   shell-setup) cmd_shell_setup ;;
   update)      cmd_update "${@:2}" ;;
   sync)        cmd_sync "${2:-}" "${@:3}" ;;
-  skill)       cmd_skill "${2:-link}" ;;
+  skill)       cmd_skill "${@:2}" ;;
   help|*)      cmd_help ;;
 esac

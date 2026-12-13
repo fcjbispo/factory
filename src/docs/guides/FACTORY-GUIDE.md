@@ -365,6 +365,38 @@ There is no giant schema. Each bounded context exposes its own API with its own 
 
 ---
 
+## Factory skills
+
+The framework ships its own agent skills in `src/skills/`. They are the executable form of the process:
+the guide says *what*, the skill says *how*, step by step.
+
+```bash
+./src/factory-init.sh skill --list                 # runtimes and skill directories
+./src/factory-init.sh skill link --runtime=claude  # symlink into the runtime
+./src/factory-init.sh skill copy --runtime=codex   # copy instead of link
+./src/factory-init.sh skill copy --only=factory-kb --force
+```
+
+Without `--runtime`, the script detects the runtime; if more than one is installed it stops and asks, instead of
+guessing. `--force` is required to overwrite an existing skill. `FACTORY_SKILLS_DIR` overrides the destination
+entirely (the only way to install into DSH, which has no skills directory).
+
+| Skill | Responsibility | Trigger | Primary roles |
+|---|---|---|---|
+| `factory` | Loads the project context and drives the initialization sequence (INDEX → GUIDE → active → progress), plus the optional Model Router | Any Factory project; "start", "load context", "factory init" | all |
+| `factory-ticket-intake` | Turns loose PO text into a well-formed backlog item, with research and duplicate check — and **does not** execute the fix | "ticket…", "open a ticket", "register in the backlog" | PO |
+| `factory-backlog-sync` | Keeps Factory `.md` and MyBacklogManager in sync (REST + bearer token) | "sync the backlog", "how is the backlog", status updates | PO, any |
+| `factory-cicd` | Local build/publish pipeline driven by `build.yml` — images, wheels, AppImage, tarballs | "build local", "make release", "publish image" | devops-sre, fullstack-developer |
+| `factory-publish` | Pre-publication checklist: security scan (hard gate), docstrings, README, docs, dashboard, build | "publish", "release", "pre-release checklist" | qa-tester, devops-sre, security-analyst |
+| `factory-kb` | Single-file knowledge base of the business tables and views, for an AI data analyst | "knowledge base", "data dictionary for AI" | db-architect |
+| `factory-dashboard` | Single-page HTML dashboard of the project documentation | "create dashboard", "visual documentation" | any |
+
+Remote CI/CD (GitHub Actions, AWS, Azure) is **not** covered by `factory-cicd` — it is tracked as a separate
+ticket. The old `factory-github-workflow` skill stays outside the framework, per the PO's decision, because it
+contradicts the framework's own ADR-0001 (no third-party CI, no extra packages, by default).
+
+---
+
 ## Initial Factory Setup (once per machine)
 
 ```bash

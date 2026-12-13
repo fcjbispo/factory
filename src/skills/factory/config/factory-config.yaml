@@ -1,0 +1,268 @@
+---
+# Factory Framework Configuration
+# Runtime-agnostic metadata for agent consumption
+# Part of the 'factory' skill (v2.0.0)
+
+framework:
+  name: "Factory"
+  version: "1.4.0"
+  skill_version: "2.0.0"
+  paradigm: "DDD+SDD"
+  entry_point: "factory-init.sh"
+  description: "Framework for managing and executing software projects with AI agents"
+
+# ───────────────────────────────────────────────────────────
+# PATH DISCOVERY STRATEGY
+# The skill NEVER uses hardcoded paths.
+# Discovery order: env vars → .factory file → structure inference → ask user
+# ───────────────────────────────────────────────────────────
+
+discovery:
+  strategy: "env_first_then_fs_then_ask"
+  
+  env_vars:
+    primary: "FACTORY_ROOT"
+    optional: "FACTORY_PROJECTS_DIR"
+    description: |
+      FACTORY_ROOT: Absolute path to the directory containing Factory project
+      documentation (the directory that contains <project>/docs/).
+      FACTORY_PROJECTS_DIR: Absolute path to the directory containing project
+      source code (optional; may be the same as FACTORY_ROOT or different).
+  
+  fallback_files:
+    - ".factory"
+    - "docs/INDEX.md"
+    - "docs/GUIDE.md"
+  
+  description: |
+    If env vars are not set, search current directory and ancestors for a
+    .factory config file. If not found, check if current directory contains
+    docs/INDEX.md + docs/GUIDE.md. If still not found, ask the user for the
+    Factory documentation root.
+
+# ───────────────────────────────────────────────────────────
+# PER-PROJECT STRUCTURE
+# Relative paths within FACTORY_ROOT/<project>/
+# ───────────────────────────────────────────────────────────
+
+paths:
+  docs_dir: "docs"
+  context_dir: "docs/context"
+  templates_source: "docs/templates"
+  
+  required_files:
+    - "docs/INDEX.md"
+    - "docs/GUIDE.md"
+  
+  optional_files:
+    - "docs/context/active.md"
+    - "docs/context/progress.md"
+  
+  config_file: ".factory"
+  config_file_format: "key=value"
+  config_file_keys:
+    - "name"       # Project name
+    - "src_path"   # Absolute path to source code
+    - "created"    # ISO date YYYY-MM-DD
+    - "mode"       # full | coexist
+
+# ───────────────────────────────────────────────────────────
+# ROLES
+# ───────────────────────────────────────────────────────────
+
+roles:
+  count: 7
+  description: "Generic roles; no agent names or model assignments"
+  
+  list:
+    - id: "senior-architect"
+      name: "Senior Architect"
+      description: "Architecture decisions, ADRs, API contracts, DDD modeling, system design"
+      key_docs:
+        - "domain/INDEX.md"
+        - "domain/context-map.md"
+        - "architecture/overview.md"
+        - "adr/INDEX.md"
+      optional_docs:
+        - "api/INDEX.md"
+        - "security/INDEX.md"
+
+    - id: "fullstack-developer"
+      name: "Full-Stack Developer"
+      description: "Feature implementation, unit tests, commits, integration"
+      key_docs:
+        - "domain/INDEX.md"
+        - "architecture/overview.md"
+        - "api/INDEX.md"
+        - "design/INDEX.md"
+      optional_docs:
+        - "domain/[ctx]-language.md"
+        - "database/schema.md"
+        - "security/policies.md"
+
+    - id: "db-architect"
+      name: "DB Architect"
+      description: "Data modeling, migrations, query optimization, schema design"
+      key_docs:
+        - "domain/INDEX.md"
+        - "database/INDEX.md"
+        - "architecture/overview.md"
+      optional_docs:
+        - "adr/INDEX.md"
+        - "security/policies.md"
+
+    - id: "code-reviewer"
+      name: "Code Reviewer"
+      description: "Mandatory PR review, quality, standards, security in code"
+      key_docs:
+        - "domain/INDEX.md"
+        - "architecture/overview.md"
+        - "adr/INDEX.md"
+      optional_docs:
+        - "api/INDEX.md"
+        - "security/policies.md"
+
+    - id: "qa-tester"
+      name: "QA Tester"
+      description: "Test strategy, automation, release quality criteria"
+      key_docs:
+        - "domain/INDEX.md"
+        - "testing/test-strategy.md"
+        - "design/INDEX.md"
+      optional_docs:
+        - "api/INDEX.md"
+        - "database/schema.md"
+
+    - id: "devops-sre"
+      name: "DevOps/SRE"
+      description: "CI/CD, infrastructure, observability, postmortems"
+      key_docs:
+        - "operations/runbook.md"
+        - "architecture/overview.md"
+      optional_docs:
+        - "security/policies.md"
+        - "database/INDEX.md"
+
+    - id: "security-analyst"
+      name: "Security Analyst"
+      description: "Threat modeling, vulnerability analysis, compliance (LGPD/GDPR)"
+      key_docs:
+        - "domain/INDEX.md"
+        - "security/INDEX.md"
+        - "architecture/overview.md"
+      optional_docs:
+        - "adr/INDEX.md"
+        - "api/INDEX.md"
+
+# ───────────────────────────────────────────────────────────
+# CONVENTIONS
+# ───────────────────────────────────────────────────────────
+
+conventions:
+  frontmatter_required: true
+  frontmatter_required_keys:
+    - "type"
+    - "status"
+    - "owner"
+    - "updated"
+  
+  frontmatter_status_lifecycle:
+    - "draft"
+    - "in-review"
+    - "active"
+    - "deprecated"
+  
+  naming: "kebab-case"
+  date_prefix_documents: true        # YYYY-MM-DD- for chronological docs
+  adr_naming: "NNNN-title.md"        # Sequential with leading zeros
+  changelog_append_only: true
+  adrs_immutable: true
+  
+  language:
+    documentation: "Portuguese (user-facing)"
+    code: "English"
+    technical_terms: "English (ubiquitous language)"
+  
+  commit_format: "Conventional Commits"
+  branch_prefixes:
+    - "feat/"
+    - "fix/"
+    - "chore/"
+    - "docs/"
+
+# ───────────────────────────────────────────────────────────
+# DOCUMENTATION SECTIONS
+# ───────────────────────────────────────────────────────────
+
+sections:
+  - name: "domain"
+    purpose: "DDD modeling: bounded contexts, ubiquitous language, aggregates, domain events"
+    owner: "senior-architect"
+    critical: true
+    template: "_template-bounded-context.md"
+    
+  - name: "adr"
+    purpose: "Architecture Decision Records — irreversible technical decisions"
+    owner: "senior-architect"
+    critical: true
+    template: "_template.md"
+    
+  - name: "api"
+    purpose: "API contracts: OpenAPI, GraphQL, AsyncAPI"
+    owner: "senior-architect"
+    critical: true
+    template: "(format-specific)"
+    
+  - name: "architecture"
+    purpose: "System vision: components, diagrams, integrations, data flows"
+    owner: "senior-architect"
+    critical: true
+    template: "overview.md"
+    
+  - name: "database"
+    purpose: "Data model, schema history, data handling policies"
+    owner: "db-architect"
+    critical: true
+    template: "(project-created)"
+    
+  - name: "backlog"
+    purpose: "Production management: bugs, improvements, tech debt, MoSCoW + RICE"
+    owner: "po"
+    critical: false
+    template: "_template.md"
+    
+  - name: "design"
+    purpose: "Feature specifications written before implementation"
+    owner: "senior-architect"
+    critical: true
+    template: "_template.md"
+    
+  - name: "operations"
+    purpose: "Runbooks, deploy procedures, incident postmortems"
+    owner: "devops-sre"
+    critical: false
+    template: "runbook.md"
+    
+  - name: "security"
+    purpose: "Security policies, threat models per component"
+    owner: "security-analyst"
+    critical: true
+    template: "_template.md"
+    
+  - name: "testing"
+    purpose: "Test strategy, tools, thresholds, release criteria"
+    owner: "qa-tester"
+    critical: true
+    template: "test-strategy.md"
+    
+  - name: "decisions"
+    purpose: "Product and business decisions (PO, not technical ADRs)"
+    owner: "po"
+    critical: false
+    template: "_template.md"
+    
+  - name: "context"
+    purpose: "Persistent session context: active.md + progress.md"
+    owner: "all-agents"
+    critical: true
+    template: "(created at init)"

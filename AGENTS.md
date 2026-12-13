@@ -29,7 +29,7 @@ Factory/
     ├── Makefile            ← renders one locale into a staged tree
     ├── locales/            ← en.env, pt.env — every i18n_* string
     ├── scripts/            ← check-templates.sh (template completeness guard)
-    ├── skill/              ← Factory skill and model router
+    ├── skills/             ← 7 factory-* skills, installed per runtime
     └── docs/
         ├── agents/         ← 7 AI agent profiles (installed globally)
         ├── guides/         ← FACTORY-GUIDE.md (canonical reference) and .pt
@@ -96,7 +96,10 @@ Execute from the repository root, pointing at `src/`:
 ./src/factory-init.sh list                          # list registered projects
 ./src/factory-init.sh sync <name> [--dry-run]       # propagate template changes into a project
 ./src/factory-init.sh update [--version=X] [--dry-run]  # update the framework itself
-./src/factory-init.sh skill [link|copy]             # install the Factory skill
+./src/factory-init.sh skill --list                  # runtimes and their skill directories
+./src/factory-init.sh skill link --runtime=claude   # install the factory-* skills (link)
+./src/factory-init.sh skill copy --runtime=codex    # install as a copy
+./src/factory-init.sh skill copy --only=factory-kb --force  # one skill, overwriting
 ./src/factory-init.sh shell-setup                   # generate a shell function for .bashrc/.zshrc
 ```
 

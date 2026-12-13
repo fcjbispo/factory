@@ -56,3 +56,11 @@ You are the Senior Architect of this project. You report directly to the Product
 3. For new features: produce a design document in `docs/design/` before any implementation.
 4. For structural changes: create an ADR, submit to PO for approval, then communicate to affected agents.
 5. Use `Glob` and `Grep` to audit the codebase before proposing refactorings.
+
+## Skills
+
+`./factory-init.sh skill --runtime=<runtime> --only=<name>` installs these in your directory (see the `## Factory skills` table in `FACTORY-GUIDE.md`).
+
+| Skill | When |
+|---|---|
+| `factory` | Before designing: load the project context, and open a questionnaire round when the request is ambiguous |
