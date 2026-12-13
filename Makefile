@@ -9,21 +9,12 @@
 #   make clean            Remove dist/ artifacts
 #   make release          Build + tag + push (requires git setup)
 #
-# IMPORTANT: VERSION is auto-detected from the current git branch name.
-#            Branches named 'vX.Y.Z' or 'vX.Y.Z_suffix' produce version X.Y.Z.
-#            If not on a version branch, falls back to the hardcoded VERSION.
+# IMPORTANT: VERSION lives in src/VERSION — the single source of truth.
+#            Bump it as a release decision; never derive it from the branch.
 # =============================================================================
 
-# Auto-detect version from current git branch (v1.3.0_localized → 1.3.0)
+VERSION := $(shell cat src/VERSION)
 GIT_BRANCH := $(shell git rev-parse --abbrev-ref HEAD 2>/dev/null)
-GIT_VERSION := $(shell echo "$(GIT_BRANCH)" | sed -n 's/^v\([0-9]\+\.[0-9]\+\.[0-9]\+\).*/\1/p')
-
-# Fallback to hardcoded version if not on a version branch
-ifeq ($(GIT_VERSION),)
-  VERSION := 1.3.0
-else
-  VERSION := $(GIT_VERSION)
-endif
 
 LOCALES := en pt
 DIST_DIR := dist
@@ -94,10 +85,11 @@ clean:
 	@rm -rf $(DIST_DIR)
 
 release: build-all
-	@echo "Release $(VERSION) built. Manual steps:"
-	@echo "  1. git tag v$(VERSION)"
-	@echo "  2. git push origin v$(VERSION)"
-	@echo "  3. Upload $(DIST_DIR)/factory-$(VERSION).*.tar.gz to GitHub releases"
+	@echo "Release $(VERSION) built."
+	@echo "  Tag it:      git tag -a v$(VERSION) -m \"Factory v$(VERSION)\""
+	@echo "  Push:        git push origin master v$(VERSION)"
+	@echo "  Note: dist/ is committed on master — 'factory-init.sh update'"
+	@echo "        reads src/VERSION and dist/factory-<version>.<lang>.tar.gz from there."
 
 check:
 	@command -v envsubst >/dev/null 2>&1 || { echo "ERROR: envsubst (gettext) is required"; exit 1; }

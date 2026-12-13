@@ -5,7 +5,7 @@
 #
 # Inputs:
 #   LANG     = locale code (en, pt, ...)
-#   VERSION  = Factory version
+#   VERSION  = Factory version (from src/VERSION)
 #   OUTDIR   = output directory (absolute path)
 #
 # Outputs:
@@ -18,7 +18,7 @@
 # =============================================================================
 
 LANG    ?= en
-VERSION ?= 1.3.0
+VERSION ?= $(shell cat VERSION)
 OUTDIR  ?= ../dist/$(LANG)
 
 LOCALE_FILE := locales/$(LANG).env
@@ -60,14 +60,15 @@ $(OUTDIR)/factory-init.sh: $(SCRIPT_SRC) $(LOCALE_FILE)
 		echo ''; \
 		echo '# ─── Configuration ───'; \
 		echo 'FACTORY_VERSION="$(VERSION)"'; \
-		echo 'FACTORY_ROOT="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" \u0026\u0026 pwd)"'; \
+		echo 'FACTORY_ROOT="$$(cd "$$(dirname "$${BASH_SOURCE[0]}")" && pwd)"'; \
+		echo 'FACTORY_REPO="$${FACTORY_REPO:-fcjbispo/factory}"'; \
 		echo 'PROJECTS_DIR="$${FACTORY_PROJECTS_DIR:-$$HOME/Dev/Projects}"'; \
 		echo 'TEMPLATES_DIR="$$FACTORY_ROOT/docs/templates"'; \
 		echo 'AGENTS_DIR="$$FACTORY_ROOT/docs/agents"'; \
 		echo 'GLOBAL_AGENTS_DIR="$$HOME/.claude/agents"'; \
 		echo 'CONFIG_FILE=".factory"'; \
 		echo ''; \
-		tail -n +40 $(SCRIPT_SRC); \
+		sed '1,/^# factory-body-cut$$/d' $(SCRIPT_SRC); \
 	} > $@
 	@chmod +x $@
 
@@ -85,6 +86,9 @@ $(OUTDIR)/guides/FACTORY-GUIDE.md: $(GUIDES_SRC)/FACTORY-GUIDE.md $(LOCALE_FILE)
 		envsubst '$i18n_' < $< > $@
 
 skill: $(OUT_SKILL_FILES)
+	@if [ -f $(OUTDIR)/skill/SKILL.md ]; then \
+		sed -i 's/^version: ".*"/version: "$(VERSION)"/' $(OUTDIR)/skill/SKILL.md; \
+	fi
 
 $(OUTDIR)/skill/%: $(SKILL_SRC)/%
 	@mkdir -p $(dir $@)
