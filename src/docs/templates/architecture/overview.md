@@ -72,7 +72,7 @@ sequenceDiagram
 
 > List the most important ADRs to contextualize the current design.
 
-- [ADR-0001](../adr/0001-example.md): [title]
+- ADR-0001: [title] — indexed in [adr/INDEX.md](../adr/INDEX.md)
 
 ## What this system does NOT do
 

@@ -207,9 +207,6 @@ _setup_factory_project() {
   cp -r "$TEMPLATES_DIR/." "$factory_dir/docs/"
   success "docs/ structure created in Factory/$project_name/"
 
-  # Cria pasta docs/context/ que não existe nos templates base
-  mkdir -p "$factory_dir/docs/context"
-
   sed -i "s/\[NOME DO PROJETO\]/$project_name/g" "$factory_dir/docs/INDEX.md" 2>/dev/null || \
     sed -i '' "s/\[NOME DO PROJETO\]/$project_name/g" "$factory_dir/docs/INDEX.md"
   sed -i "s/YYYY-MM-DD/$today/g" "$factory_dir/docs/INDEX.md" 2>/dev/null || \

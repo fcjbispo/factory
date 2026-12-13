@@ -1,0 +1,87 @@
+# GraphQL SDL contract template.
+# Copy to api/<name>-api.graphql, delete the TEMPLATE marker and fill it in.
+# The contract is the source of truth: implementation follows it, never the opposite.
+#
+# Conventions:
+#   - Nullability is a promise. Only mark a field nullable when "no value" is a real state.
+#   - Connections for lists (Relay-style), never a bare array.
+#   - Errors travel in the payload for expected failures and in `errors` for bugs.
+
+# TEMPLATE — remove this line when instantiating.
+
+schema {
+  query: Query
+  mutation: Mutation
+  # subscription: Subscription
+}
+
+type Query {
+  "[What this query returns and, if relevant, what it excludes]"
+  [resource](id: ID!): [Resource]
+
+  "[Pagination: cursor-based. `first` is required and capped server-side at 100.]"
+  [resources](first: Int!, after: String): [Resource]Connection!
+}
+
+type Mutation {
+  create[Resource](input: Create[Resource]Input!): Create[Resource]Payload!
+  update[Resource](id: ID!, input: Update[Resource]Input!): Update[Resource]Payload!
+}
+
+type [Resource] {
+  id: ID!
+  createdAt: DateTime!
+  "[One line explaining the field; omit when the name says it]"
+  [field]: [Type]!
+}
+
+type [Resource]Connection {
+  edges: [[Resource]Edge!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type [Resource]Edge {
+  node: [Resource]!
+  cursor: String!
+}
+
+type PageInfo {
+  hasNextPage: Boolean!
+  endCursor: String
+}
+
+input Create[Resource]Input {
+  [field]: [Type]!
+}
+
+input Update[Resource]Input {
+  "[Every field optional: absent means unchanged, not null]"
+  [field]: [Type]
+}
+
+type Create[Resource]Payload {
+  [resource]: [Resource]
+  "Domain failures, not transport failures"
+  errors: [[UserError]!]!
+}
+
+type Update[Resource]Payload {
+  [resource]: [Resource]
+  errors: [[UserError]!]!
+}
+
+type UserError {
+  field: String
+  message: String!
+  code: ErrorCode!
+}
+
+enum ErrorCode {
+  VALIDATION
+  NOT_FOUND
+  CONFLICT
+  FORBIDDEN
+}
+
+scalar DateTime

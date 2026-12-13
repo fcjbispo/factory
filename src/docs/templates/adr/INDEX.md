@@ -13,7 +13,7 @@ An accepted ADR is never edited — it is replaced by a new ADR.
 
 | ID | Title | Status | Date | Supersedes |
 |---|---|---|---|---|
-| [0001](0001-example.md) | [Decision title] | `proposed` | YYYY-MM-DD | — |
+| 0001 | [Decision title] | `proposed` | YYYY-MM-DD | — |
 
 ## How to use
 

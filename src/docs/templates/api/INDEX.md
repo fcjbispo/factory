@@ -17,8 +17,8 @@ The contract is the source of truth — implementation follows the contract, nev
 
 ## How to use
 
-- REST: create `.yaml` files in OpenAPI 3.x standard
-- GraphQL: create `.graphql` files with complete SDL
-- Events/Messages: create `.md` files describing payload, producer, and consumers
+- REST: copy `_template-rest.yaml` to `<name>-api.yaml` (OpenAPI 3.1)
+- GraphQL: copy `_template-graphql.graphql` to `<name>-api.graphql` (complete SDL)
+- Events/Messages: copy `events/_template-event.yaml` to `events/<name>-event.yaml` (payload, producer, consumers)
 - Name files in `kebab-case` with type suffix: `users-api.yaml`, `order-events.md`
 - When creating a new contract, add the entry in the table above and communicate to @fullstack-developer
