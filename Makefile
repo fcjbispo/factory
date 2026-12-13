@@ -38,7 +38,7 @@ build:
 	@cd $(DIST_DIR)/$(LANG) && tar czf ../factory-$(VERSION).$(LANG).tar.gz . && rm -rf $(PWD)/$(DIST_DIR)/$(LANG)
 	@echo "Done: $(DIST_DIR)/factory-$(VERSION).$(LANG).tar.gz"
 
-.PHONY: all build-all build clean release check version-info help
+.PHONY: all build-all build clean release check check-templates version-info help
 
 version-info:
 	@echo "Current branch: $(GIT_BRANCH)"
@@ -91,6 +91,10 @@ release: build-all
 	@echo "  Note: dist/ is committed on master — 'factory-init.sh update'"
 	@echo "        reads src/VERSION and dist/factory-<version>.<lang>.tar.gz from there."
 
-check:
+check: check-templates
 	@command -v envsubst >/dev/null 2>&1 || { echo "ERROR: envsubst (gettext) is required"; exit 1; }
 	@echo "Build dependencies OK"
+
+# Fails while any INDEX declares a missing artifact (#27).
+check-templates:
+	@bash src/scripts/check-templates.sh
