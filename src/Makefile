@@ -27,8 +27,8 @@ DOCS_SRC    := docs
 GUIDES_SRC  := docs/guides
 SKILL_SRC   := skill
 
-# All markdown files under docs/
-DOC_FILES := $(shell find $(DOCS_SRC) -type f -name '*.md' 2>/dev/null)
+# All files under docs/ — .md plus the .yaml/.graphql contract templates
+DOC_FILES := $(shell find $(DOCS_SRC) -type f 2>/dev/null)
 OUT_DOC_FILES := $(patsubst $(DOCS_SRC)/%,$(OUTDIR)/docs/%,$(DOC_FILES))
 
 # Skill files
@@ -74,7 +74,7 @@ $(OUTDIR)/factory-init.sh: $(SCRIPT_SRC) $(LOCALE_FILE)
 
 docs: $(OUT_DOC_FILES)
 
-$(OUTDIR)/docs/%.md: $(DOCS_SRC)/%.md $(LOCALE_FILE)
+$(OUTDIR)/docs/%: $(DOCS_SRC)/% $(LOCALE_FILE)
 	@mkdir -p $(dir $@)
 	@set -a; . $(LOCALE_FILE); set +a; \
 		envsubst '$i18n_' < $< > $@

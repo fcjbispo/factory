@@ -1,7 +1,7 @@
 ---
 type: backlog-item
 status: open
-priority: P3
+priority: P3   # P0 blocking · P1 critical · P2 high · P3 medium · P4 low
 owner: po
 created: YYYY-MM-DD
 updated: YYYY-MM-DD

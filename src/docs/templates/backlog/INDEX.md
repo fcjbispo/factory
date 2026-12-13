@@ -27,7 +27,7 @@ Production management documents for projects in continuous operation.
 - All items follow the `_template.md` template
 - Naming: `YYYY-MM-DD-short-title.md`
 - Status: `open` → `under-analysis` → `prioritized` → `in-progress` → `resolved` | `rejected` | `suspended`
-- Priority: `P1` (critical) | `P2` (high) | `P3` (medium) | `P4` (low)
+- Priority: `P0` (blocking, preempts triage) | `P1` (critical) | `P2` (high) | `P3` (medium) | `P4` (low)
 
 ## Owners
 

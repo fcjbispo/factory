@@ -12,6 +12,7 @@ updated: 2026-04-28
 
 | Priority | MoSCoW | RICE Score | Who decides |
 |---|---|---|---|
+| P0 (blocking) | Must have | — | PO |
 | P1 (critical) | Must have | >100 | PO + Architect |
 | P2 (high) | Should have | 50-100 | PO |
 | P3 (medium) | Could have | 20-50 | PO |

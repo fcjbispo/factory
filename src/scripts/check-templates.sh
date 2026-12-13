@@ -30,13 +30,15 @@ while IFS= read -r idx; do
 done < <(find "$ROOT" -name INDEX.md | sort)
 
 # Regra 2 — toda seção com INDEX.md precisa entregar algum scaffold.
+# A raiz (docs/templates/) é o índice do pacote, não uma seção: fica de fora.
 while IFS= read -r dir; do
-  n=$(find "$dir" -maxdepth 1 -name '*.md' ! -name 'INDEX.md' | wc -l)
-  t=$(find "$dir" -maxdepth 1 -name '_template*.md' | wc -l)
+  [ "$dir" = "$ROOT" ] && continue
+  n=$(find "$dir" -maxdepth 1 -type f ! -name 'INDEX.md' | wc -l)
+  t=$(find "$dir" -maxdepth 1 -name '_template*' | wc -l)
   if [ "$n" -eq 0 ]; then
     err "${dir#"$ROOT"/}/INDEX.md declara artefatos, mas nenhum scaffold na seção"
   elif [ "$t" -eq 0 ]; then
-    echo "  AVISO   ${dir#"$ROOT"/} usa scaffold in-place (sem _template*.md)"
+    echo "  AVISO   ${dir#"$ROOT"/} usa scaffold in-place (sem _template*)"
   fi
 done < <(find "$ROOT" -name INDEX.md -printf '%h\n' | sort -u)
 

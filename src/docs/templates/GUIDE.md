@@ -187,6 +187,45 @@ related:
 
 ---
 
+## Scaffold convention
+
+A section ships documentation in one of two shapes. Knowing which one applies is what makes "use the section's template" unambiguous.
+
+**Repetitive artifact → `_template*.md`**
+The section has many documents of the same kind, so the scaffold is separate from the artifacts.
+Copy it and rename: `_template.md` → `YYYY-MM-DD-short-title.md`.
+
+| Section | Scaffold | Target name |
+|---|---|---|
+| `adr/` | `_template.md` | `NNNN-short-title.md` |
+| `decisions/` | `_template.md` | `YYYY-MM-DD-short-title.md` |
+| `design/` | `_template.md` | `YYYY-MM-DD-short-title.md` |
+| `backlog/` and every category under it | `_template.md` | `YYYY-MM-DD-short-title.md` |
+| `operations/postmortems/` | `_template.md` | `YYYY-MM-DD-short-title.md` |
+| `security/threat-models/` | `_template.md` | `YYYY-MM-DD-short-title.md` |
+| `domain/` | `_template-bounded-context.md`, `_template-ubiquitous-language.md` | `<context>.md`, `<context>-language.md` |
+| `api/` | `_template-rest.yaml`, `_template-graphql.graphql`, `events/_template-event.yaml` | `<name>-api.yaml`, `<name>-api.graphql`, `events/<name>-event.yaml` |
+
+**Single-instance artifact → scaffold in place, no prefix**
+The section has exactly one document of that kind. The scaffold **is** the artifact: fill it where it lives, never rename it.
+
+| File | Why it is single |
+|---|---|
+| `architecture/overview.md` | one system per project |
+| `architecture/components.md` | one component catalogue per project |
+| `database/schema.md` | one current data model |
+| `database/changelog.md` | one append-only schema log |
+| `database/data-policies.md` | one classification and retention policy |
+| `operations/runbook.md` | one operational procedure set |
+| `security/policies.md` | one security policy |
+| `testing/test-strategy.md` | one testing strategy |
+| `domain/context-map.md` | one map of bounded contexts |
+| `context/active.md`, `context/progress.md` | one current focus, one project log |
+
+`make check-templates` fails when an `INDEX.md` links to a file that does not exist, and when a section with an index ships no scaffold. Run it before opening a PR.
+
+---
+
 ## Maintenance rules
 
 **When creating a document**:
@@ -219,3 +258,4 @@ related:
 | Date | Change | By |
 |---|---|---|
 | YYYY-MM-DD | Initial version | senior-architect |
+| 2026-12-13 | Scaffold convention documented; `_template*` vs scaffold in place | senior-architect |
