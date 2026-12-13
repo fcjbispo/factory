@@ -26,6 +26,7 @@ SCRIPT_SRC  := factory-init.sh
 DOCS_SRC    := docs
 GUIDES_SRC  := docs/guides
 SKILL_SRC   := skill
+SCRIPTS_SRC := scripts
 
 # All files under docs/ — .md plus the .yaml/.graphql contract templates
 DOC_FILES := $(shell find $(DOCS_SRC) -type f 2>/dev/null)
@@ -35,12 +36,16 @@ OUT_DOC_FILES := $(patsubst $(DOCS_SRC)/%,$(OUTDIR)/docs/%,$(DOC_FILES))
 SKILL_FILES := $(shell find $(SKILL_SRC) -type f 2>/dev/null)
 OUT_SKILL_FILES := $(patsubst $(SKILL_SRC)/%,$(OUTDIR)/skill/%,$(SKILL_FILES))
 
-.PHONY: all dirs script docs guides skill
+# Helper scripts shipped so a project can run the template guard
+SCRIPTS_FILES := $(shell find $(SCRIPTS_SRC) -type f 2>/dev/null)
+OUT_SCRIPTS_FILES := $(patsubst $(SCRIPTS_SRC)/%,$(OUTDIR)/scripts/%,$(SCRIPTS_FILES))
 
-all: dirs script docs guides skill
+.PHONY: all dirs script docs guides skill scripts
+
+all: dirs script docs guides skill scripts
 
 dirs:
-	@mkdir -p $(OUTDIR)/docs $(OUTDIR)/guides $(OUTDIR)/skill/config $(OUTDIR)/skill/references
+	@mkdir -p $(OUTDIR)/docs $(OUTDIR)/guides $(OUTDIR)/skill/config $(OUTDIR)/skill/references $(OUTDIR)/scripts
 
 script: $(OUTDIR)/factory-init.sh
 
@@ -75,16 +80,20 @@ $(OUTDIR)/factory-init.sh: $(SCRIPT_SRC) $(LOCALE_FILE)
 
 docs: $(OUT_DOC_FILES)
 
+# envsubst só substitui os nomes listados no SHELL-FORMAT; '$i18n_' não é prefixo.
+# Monta a lista real a partir das chaves do locale.
+I18N_VARS = $(shell grep -oE '^i18n_[a-zA-Z0-9_]*=' $(LOCALE_FILE) | tr -d '=' | sed 's/.*/$${&}/' | tr '\n' ' ')
+
 $(OUTDIR)/docs/%: $(DOCS_SRC)/% $(LOCALE_FILE)
 	@mkdir -p $(dir $@)
 	@set -a; . $(LOCALE_FILE); set +a; \
-		envsubst '$i18n_' < $< > $@
+		envsubst '$(I18N_VARS)' < $< > $@
 
 guides: $(OUTDIR)/guides/FACTORY-GUIDE.md
 
 $(OUTDIR)/guides/FACTORY-GUIDE.md: $(GUIDES_SRC)/FACTORY-GUIDE.md $(LOCALE_FILE)
 	@set -a; . $(LOCALE_FILE); set +a; \
-		envsubst '$i18n_' < $< > $@
+		envsubst '$(I18N_VARS)' < $< > $@
 
 skill: $(OUT_SKILL_FILES)
 	@if [ -f $(OUTDIR)/skill/SKILL.md ]; then \
@@ -94,3 +103,10 @@ skill: $(OUT_SKILL_FILES)
 $(OUTDIR)/skill/%: $(SKILL_SRC)/%
 	@mkdir -p $(dir $@)
 	@cp -r $< $@
+
+scripts: $(OUT_SCRIPTS_FILES)
+
+$(OUTDIR)/scripts/%: $(SCRIPTS_SRC)/%
+	@mkdir -p $(dir $@)
+	@cp -r $< $@
+	@chmod +x $@
