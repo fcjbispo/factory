@@ -3,6 +3,9 @@
 .diff
 .comment
 
+# === Factory Docs ===
+.factory
+
 # === Obsidian Vault ===
 .obsidian/
 .obsidian/workspace.json
