@@ -4,13 +4,16 @@
 # Verifica que todo artefato declarado por um INDEX.md existe de fato, e que
 # toda seção entrega um scaffold. Guarda contra o buraco relatado no #27.
 #
-# Uso: make check-templates   (ou: bash src/scripts/check-templates.sh)
+# Uso: make check-templates   (ou: bash src/scripts/check-templates.sh [dir])
+#      [dir] permite apontar para os docs de um projeto:
+#      bash scripts/check-templates.sh ~/Dev/Factory/<projeto>/docs
 # =============================================================================
 
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/docs/templates"
+ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/docs/templates}"
 [ -d "$ROOT" ] || { echo "templates dir not found: $ROOT" >&2; exit 1; }
+ROOT="$(cd "$ROOT" && pwd)"
 
 fail=0
 
@@ -41,6 +44,19 @@ while IFS= read -r dir; do
     echo "  AVISO   ${dir#"$ROOT"/} usa scaffold in-place (sem _template*)"
   fi
 done < <(find "$ROOT" -name INDEX.md -printf '%h\n' | sort -u)
+
+echo ""
+# Regra 3 — questionário com item em aberto não pode estar `active`.
+# Decisão do PO em 2026-12-13 (Questionário 3, item 10). Vale para os
+# questionários reais de um projeto; os scaffolds `_template*` ficam de fora.
+while IFS= read -r q; do
+  case "$(basename "$q")" in _template*) continue ;; esac
+  grep -qE '^type: *questionnaire' "$q" || continue
+  grep -qE '^status: *(active|ativo)' "$q" || continue
+  if grep -qE '^- \[ \]' "$q"; then
+    err "${q#"$ROOT"/} está active com item(ns) em aberto"
+  fi
+done < <(find "$ROOT" -type f -name '*.md')
 
 echo ""
 if [ "$fail" -ne 0 ]; then

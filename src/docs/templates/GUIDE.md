@@ -125,6 +125,24 @@ related:
 
 ---
 
+### `inception/` — Structured Elicitation
+
+**What goes here**: PO→Architect questionnaires and the inception documents they produce.
+
+**Naming format**: rounds are `YYYY-MM-DD-<topic>-q1.md`, `-q2.md`… and the conclusion is `YYYY-MM-DD-<topic>-inception.md`.
+
+**When to create**: whenever a request arrives with ambiguity that the existing documentation cannot resolve — not only for declared inceptions. One topic per chain of rounds.
+
+**Minimum content**: for the questionnaire, the items with a recommended option and an open line, the round summary and what remains open. For the inception, the PO's decisions quoted verbatim, the shape, the out-of-scope, the hypotheses and the effect on existing tickets.
+
+**Rules**: 10 to 15 items per round; answers live in the same file, under the item; unanswered items repeat in the next round; every round is kept as evidence and the inception cites it instead of copying it.
+
+**Runtime questions** (a decision that blocks work already in progress) go to `context/`, using the same template.
+
+**Owner**: senior-architect opens and closes the rounds; PO answers.
+
+---
+
 ### `design/` — Feature Specifications
 
 **What goes here**: design document for each feature or significant change, written before implementation.
@@ -205,6 +223,7 @@ Copy it and rename: `_template.md` → `YYYY-MM-DD-short-title.md`.
 | `security/threat-models/` | `_template.md` | `YYYY-MM-DD-short-title.md` |
 | `domain/` | `_template-bounded-context.md`, `_template-ubiquitous-language.md` | `<context>.md`, `<context>-language.md` |
 | `api/` | `_template-rest.yaml`, `_template-graphql.graphql`, `events/_template-event.yaml` | `<name>-api.yaml`, `<name>-api.graphql`, `events/<name>-event.yaml` |
+| `inception/` | `_template-questionnaire.md`, `_template-inception.md` | `YYYY-MM-DD-<topic>-q<N>.md`, `YYYY-MM-DD-<topic>-inception.md` |
 
 **Single-instance artifact → scaffold in place, no prefix**
 The section has exactly one document of that kind. The scaffold **is** the artifact: fill it where it lives, never rename it.

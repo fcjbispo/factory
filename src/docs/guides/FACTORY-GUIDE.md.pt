@@ -407,6 +407,20 @@ Dentro da sessão:
 /factory-init
 ```
 
+### Levantamento — antes de qualquer design
+
+> DDD parte do que o PO realmente quer. Quando a solicitação chega com ambiguidade que a documentação não
+> resolve, o arquiteto não adivinha: ele abre uma rodada de questionário.
+
+1. Copie `docs/inception/_template-questionnaire.md` para `docs/inception/AAAA-MM-DD-<assunto>-q1.md`.
+2. Escreva **10 a 15 itens**, cada um com uma opção recomendada e o motivo em uma linha, mais a linha `Outra resposta:`.
+3. O PO responde no mesmo arquivo, abaixo de cada item.
+4. O que ficar em aberto volta em `-q2.md`, marcado como pendente. Nada é adivinhado.
+5. Fechadas as rodadas, o arquiteto escreve `AAAA-MM-DD-<assunto>-inception.md` a partir de
+   `docs/inception/_template-inception.md`, citando as rodadas em vez de copiá-las.
+
+Uma decisão que bloqueia trabalho já em andamento vai para `docs/context/`, usando o mesmo template de questionário.
+
 Em seguida, a sequência obrigatória DDD → SDD → implementação:
 
 ```

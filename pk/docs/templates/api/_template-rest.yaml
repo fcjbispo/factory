@@ -1,0 +1,122 @@
+# OpenAPI 3.1 contract template.
+# Copy to api/<name>-api.yaml, delete the `x-template` marker and fill it in.
+# The contract is the source of truth: implementation follows it, never the opposite.
+openapi: 3.1.0
+
+x-template: true
+
+info:
+  title: "[Service name] API"
+  version: "0.1.0" # bump on every breaking change and record it in api/INDEX.md
+  description: |
+    [What this API is for, in two sentences. Who calls it and why.]
+  contact:
+    name: "[owner agent]"
+
+servers:
+  - url: "https://[host]/v1"
+    description: production
+  - url: "http://localhost:[port]/v1"
+    description: local
+
+tags:
+  - name: "[resource]"
+    description: "[what this group of operations is about]"
+
+paths:
+  /[resource]:
+    get:
+      operationId: list[Resource]
+      summary: "[List resources]"
+      tags: ["[resource]"]
+      parameters:
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        "200":
+          description: "[OK]"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/[Resource]List"
+        "401": { $ref: "#/components/responses/Unauthorized" }
+        "500": { $ref: "#/components/responses/InternalError" }
+    post:
+      operationId: create[Resource]
+      summary: "[Create a resource]"
+      tags: ["[resource]"]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/[Resource]Input"
+      responses:
+        "201":
+          description: "[Created]"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/[Resource]"
+        "422": { $ref: "#/components/responses/ValidationError" }
+        "500": { $ref: "#/components/responses/InternalError" }
+
+components:
+  schemas:
+    [Resource]:
+      type: object
+      required: [id]
+      properties:
+        id:
+          type: string
+          format: uuid
+        created_at:
+          type: string
+          format: date-time
+    [Resource]Input:
+      type: object
+      required: []
+      additionalProperties: false # reject unknown fields — do not silently ignore them
+      properties: {}
+    [Resource]List:
+      type: object
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/[Resource]" }
+        next_cursor:
+          type: [string, "null"]
+
+  responses:
+    Unauthorized:
+      description: "[Missing or invalid credentials]"
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    ValidationError:
+      description: "[Input rejected]"
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+    InternalError:
+      description: "[Unexpected failure — never leak a stack trace]"
+      content:
+        application/problem+json:
+          schema: { $ref: "#/components/schemas/Problem" }
+
+  schemas_Problem:
+    Problem:
+      type: object
+      required: [type, title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        instance: { type: string }

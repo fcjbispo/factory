@@ -98,7 +98,7 @@ _is_framework_file() {
   local f="$1"
   case "$f" in
     factory-init.sh|VERSION|AGENTS.md|README.md) return 0 ;;
-    docs/*|guides/*|skill/*|locales/*) return 0 ;;
+    docs/*|guides/*|skill/*|scripts/*|locales/*) return 0 ;;
   esac
   return 1
 }

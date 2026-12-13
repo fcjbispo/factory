@@ -1,0 +1,61 @@
+# Event / message contract template.
+# Copy to api/events/<name>-event.yaml and fill it in.
+# Events are data, not prose: consumers must be able to validate and evolve against this file.
+#
+# Rules:
+#   - `version` is semver-ish and additive changes only within a major. Breaking change = new event name.
+#   - Every field that is not required must say what its absence means.
+#   - Never reuse a field name for a different meaning. Add a new one and deprecate the old.
+
+event: "[event-name]"          # kebab-case, past tense: order-placed, invoice-issued
+version: "1.0.0"
+description: "[Why this event exists — the business fact it announces]"
+template: true
+
+producer: "[component or bounded context that publishes it]"
+
+consumers:
+  - "[component]"
+  - "[component]"
+
+delivery:
+  transport: "[kafka / rabbitmq / sqs / http webhook / …]"
+  topic: "[topic or queue name]"
+  ordering: "[per key / none]"
+  delivery_guarantee: at-least-once   # or at-most-once / exactly-once
+  idempotency_key: "[field the consumer should dedupe on]"
+
+# The envelope is generic; only `data` is specific to this event.
+envelope:
+  event_id: { type: string, format: uuid, description: "Unique per publication — used for dedupe" }
+  event_name: { type: string, const: "[event-name]" }
+  version: { type: string, const: "1.0.0" }
+  occurred_at: { type: string, format: date-time }
+  producer: { type: string }
+  correlation_id: { type: string, description: "Traces the business operation across events" }
+  data: { "$ref": "#/payload" }
+
+payload:
+  type: object
+  required: []
+  additionalProperties: false
+  properties:
+    "[field]":
+      type: "[string|integer|number|boolean|object]"
+      description: "[meaning, and what absence means if nullable]"
+
+example:
+  event_id: "00000000-0000-0000-0000-000000000000"
+  event_name: "[event-name]"
+  version: "1.0.0"
+  occurred_at: "YYYY-MM-DDTHH:MM:SSZ"
+  producer: "[component]"
+  correlation_id: "[correlation]"
+  data:
+    "[field]": "[value]"
+
+# Compatibility policy the consumers can rely on.
+evolution:
+  breaking_changes_require: "new event name, published in parallel"
+  deprecation_window: "[e.g. 2 minor versions or 90 days]"
+  unknown_fields: "consumers MUST ignore fields they do not know"

@@ -56,6 +56,7 @@ $i18n_index_doc_sections_desc
 | `decisions/` | $i18n_purpose_decisions | po |
 | `backlog/` | $i18n_purpose_backlog | po |
 | `context/` | $i18n_purpose_context | todos |
+| `inception/` | $i18n_purpose_inception | senior-architect |
 
 ---
 

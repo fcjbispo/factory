@@ -407,6 +407,20 @@ Within the session:
 /factory-init
 ```
 
+### Elicitation — before any design
+
+> DDD starts from what the PO actually wants. When the request arrives with ambiguity the architect cannot resolve
+> from the documentation, it does not guess: it runs a questionnaire round.
+
+1. Copy `docs/inception/_template-questionnaire.md` to `docs/inception/YYYY-MM-DD-<topic>-q1.md`.
+2. Write **10 to 15 items**, each with a recommended option and its one-line reason, plus an `Other answer:` line.
+3. The PO answers in the same file, under each item.
+4. Anything still open comes back in `-q2.md`, marked as pending. Nothing is guessed.
+5. When the rounds close, the architect writes `YYYY-MM-DD-<topic>-inception.md` from
+   `docs/inception/_template-inception.md`, citing the rounds instead of copying them.
+
+A decision that blocks work already in progress goes to `docs/context/`, using the same questionnaire template.
+
 Then, the mandatory DDD → SDD → implementation sequence:
 
 ```
